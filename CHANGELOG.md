@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.5
+
+- Use `set_tasks_status` for root todo status (backlog, in progress or done). It replaces `set_tasks_done`. Refresh cached MCP tool definitions when upgrading.
+- Keep documents at the root. Read the parent to obtain each child's `subTaskRef` and use ordered `$push`, `$set` and `$pull` operations in `update_tasks` for subtasks.
+- Document team member lookup, assignments and advisory relations between todos in the same space.
+- Link to verified todos and lists, and use Markdown and Mermaid in descriptions. Both client packages include the updated planning skill.
+
 ## 1.2.0
 
 - Add independent task kinds: default `todo_item` and reference-only `document`, kind-aware AI reads and progress tracking, and Markdown description guidance. Existing tools and IDs are retained. Updating this package does not update installed skills or refresh MCP tool definitions.

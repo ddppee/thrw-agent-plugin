@@ -6,6 +6,10 @@ THRW MCP integration and one planning skill for Codex and Claude Code. Find rele
 - **Claude Code:** [marketplace installation and updates](docs/claude-code.md).
 - **Other MCP clients:** [connection settings](docs/generic-mcp.md). Skill support depends on the client.
 
+## Version 1.2.5
+
+MCP 1.2.5 replaces `set_tasks_done` with `set_tasks_status` and supports team assignments and same-space todo relations. It includes [Markdown and Mermaid guidance](docs/generic-mcp.md#writing-todo-descriptions), [todo and list links](docs/generic-mcp.md#todo-and-list-links) and the root-only document correction. Refresh the MCP connection if your client still lists `set_tasks_done`. Update the installed skill separately.
+
 ## Install with your agent
 
 Send this prompt to Codex or Claude Code:
@@ -36,7 +40,7 @@ After setup or an update, save your work and start a fresh session. For a deskto
 - Preserve existing descriptions and unrelated subtasks. Reuse saved stages on resumption; pending design approval or failed required verification is not completion.
 - Report actual saved outcomes, including failures or declined writes.
 
-The filled square identifies a stage; its checkbox indicates completion. After verification, the skill reviews the parent's full requirements and current children. When all work is verified complete and no todo child remains open (documents are reference context), it completes the parent without an extra status request, subject to user instructions and host approval. Checked stages alone are not sufficient. The [skill source](skills/thrw-plan-and-organize/SKILL.md) describes the full behavior. Implicit skill selection varies by host; explicit invocation is available in supported clients.
+The filled square identifies a stage; its checkbox indicates completion. After verification, the skill reviews the parent's full requirements and current children. When all work is verified complete and no child remains open, it completes the parent without an extra status request, subject to user instructions and host approval. Checked stages alone are not sufficient. The [skill source](skills/thrw-plan-and-organize/SKILL.md) describes the full behavior. Implicit skill selection varies by host; explicit invocation is available in supported clients.
 
 ## Connection and data
 
@@ -62,3 +66,5 @@ This distribution is [MIT licensed](LICENSE). The license covers the distributed
 ## Task kinds
 
 Version 1.2.0 documents `todo_item` (the default) and `document` for reference material without progress tracking through the existing task tools. Kind-only changes preserve stored completion. AI reads include kind and omit document completion fields; descriptions support Markdown. See [the MCP contract notes](docs/generic-mcp.md#task-kinds). The task-kind server changes are included in server-v1.4.0. Refreshing MCP tool metadata and updating an installed plugin/skill are separate actions; verify both in your client.
+
+Only root items can be documents. Subtasks are always todos. Read the parent to get each child’s `subTaskRef`, then update the child through its parent.

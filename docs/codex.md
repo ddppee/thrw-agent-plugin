@@ -4,7 +4,14 @@
 
 Use the prompt in [README.md](../README.md) and follow [INSTALL.md](../INSTALL.md). The direct path installs two separate components: a user-scoped MCP connection and the standalone skill from `skills/thrw-plan-and-organize/`. Registering the URL alone does not install the skill.
 
-After checking for existing equivalent connections, a client with the corresponding CLI commands can register and authenticate:
+Check for an equivalent connection first. Codex Desktop and the CLI can use different OAuth credential stores. Check the target client's effective feature settings without reading credentials. For a client with `secret_auth_storage` enabled, use the same store for registration and login:
+
+```sh
+codex --enable secret_auth_storage mcp add thrw --url https://api.thrw.cc/mcp
+codex --enable secret_auth_storage mcp login thrw
+```
+
+These flags apply to each invocation. For a client using its default store without this feature, keep its existing configuration:
 
 ```sh
 codex mcp add thrw --url https://api.thrw.cc/mcp
@@ -31,7 +38,7 @@ codex plugin add thrw@thrw-tools
 
 The Codex catalog at `.agents/plugins/marketplace.json` selects `plugins/codex`. Complete OAuth for the server identifier exposed by that installed plugin. Do not add a second direct MCP connection or standalone skill when the plugin already provides them.
 
-These CLI forms were checked against local help in Codex CLI 0.163.0. This is syntax evidence, not an end-to-end installation or OAuth result. Check your version's help; the desktop UI is the fallback when CLI installation is unavailable.
+The marketplace commands were checked against local help in Codex CLI 0.163.0. This is syntax evidence, not an end-to-end installation or OAuth result. Check your version's help; the desktop UI is the fallback when CLI installation is unavailable.
 
 The package retains OpenAI's documented per-server `extensions.com.openai` OAuth settings. The generic Agent Plugins 1.0 MCP JSON Schema currently rejects that extension, although the portable MCP core validates. Full generic-schema conformance and actual Codex interpretation of this configuration are not established; the direct MCP/standalone-skill path is separate from this package-format boundary. See the official packaging reference below rather than deleting authentication settings to silence a validator.
 
@@ -39,7 +46,7 @@ The package retains OpenAI's documented per-server `extensions.com.openai` OAuth
 
 After installation or an update, save your work and start a fresh Codex session; in the desktop app, fully quit and reopen the app. This is recommended to load updated MCP settings and skills; use a supported reload instead if it refreshes both. Do not close an active session automatically, and keep any discovery checks pending until they can be performed.
 
-Check connection authentication, tool discovery, and skill discovery separately in the fresh session. Invoke the skill through the client's skill picker or `$thrw-plan-and-organize` where supported. Skill selection without an explicit mention depends on the host.
+Check connection authentication, tool discovery, and skill discovery separately in the fresh session. Verify access with a read-only THRW call in the target client. If only the CLI was tested, leave Desktop verification pending. Invoke the skill through the client's skill picker or `$thrw-plan-and-organize` where supported. Skill selection without an explicit mention depends on the host.
 
 The recommended complete scope set is `openid email thrw:read thrw:write`. These are not all mandatory: supported subsets limit capabilities; `email` requires `openid`. A denied write needs the permission named in its error, not weaker execution approval settings. OAuth access and approval of individual writes are independent.
 
@@ -58,3 +65,5 @@ Then use the client's plugin update/reinstall flow and verify the installed vers
 On a supported CLI, remove the plugin with `codex plugin remove thrw@thrw-tools`. For direct installations, remove only the identified THRW connection and skill when the user requests removal. Keep other MCP connections, skills, and credentials intact. Do not remove a shared marketplace if the user relies on other entries from it.
 
 Official references: [plugin packaging and marketplaces](https://developers.openai.com/plugins/build/plugins), [skills](https://developers.openai.com/codex/skills).
+
+See [todo and list links](generic-mcp.md#todo-and-list-links). Update the installed skill or plugin separately from refreshing MCP tool definitions.

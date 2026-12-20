@@ -16,7 +16,7 @@ The JSON formats in `plugins/codex/mcp.json` and `plugins/claude-code/.mcp.json`
 
 ## Complete list inventories
 
-MCP implementation 1.2.0 adds a page mode to `list_tasks`. Once that server release is deployed and the client has refreshed its tool definitions:
+Use page mode in `list_tasks` for a complete inventory.
 
 1. Use `list_task_group_hierarchy` to obtain the desired `taskGroupId`.
 2. Call `list_tasks({ taskGroupId: "<returned-list-id>", page: 0 })` without `preset`.
@@ -24,9 +24,9 @@ MCP implementation 1.2.0 adds a page mode to `list_tasks`. Once that server rele
 
 Each page returns `taskGroupId`, `page`, `pageSize: 50`, `totalCount`, `nextPage`, and up to 50 non-deleted root todos, including completed ones, in list order. `totalCount` counts roots only; empty and out-of-range pages return an empty array and `nextPage: null`. Unavailable lists return errors rather than masquerading as empty lists. Concurrent changes are not frozen across calls.
 
-Each item includes `id`, `title`, `kind`, `parentTaskId: null`, `isStarred`, and `subTaskCount`; only `todo_item` includes `isDone`. Documents omit inactive completion fields. Optional `scheduledStartLocal`, `scheduledEndLocal`, and `dueLocal` retain the user's time zone. `completedSubTaskCount` is omitted when zero. `subTaskCount` covers all visible active direct children, including documents; `completedSubTaskCount` counts completed `todo_item` children only. These are not an all-todo completion ratio; children do not occupy page slots. Titles over 128 Unicode codepoints become the first 127 plus `…`. Use `read_content` with `entity: "task"` and the returned `id` for the full title, description, and children.
+Each item includes `id`, `title`, `kind`, `parentTaskId: null`, `isStarred`, and `subTaskCount`; only `todo_item` includes `status`. Documents omit inactive completion fields. Optional `scheduledStartLocal`, `scheduledEndLocal`, and `dueLocal` retain the user's time zone. `completedSubTaskCount` is omitted when zero. `subTaskCount` covers all visible active direct children, which are todos; `completedSubTaskCount` counts completed children. Children do not occupy page slots. Titles over 128 Unicode codepoints become the first 127 plus `…`. Use `read_content` with `entity: "task"` and the returned `id` for the full title, description, and children.
 
-Existing `list_tasks({ preset: "open" })` and `list_tasks({ preset: "recents" })` calls retain their existing bounds. Open selects todo roots; recents includes both kinds. Do not combine `preset` with page arguments. A client holding older schemas may keep using presets but reject or fail to understand page calls. Refresh `tools/list` through the host's supported refresh/reconnect flow; a new conversation or restart may be needed. A version bump alone does not invalidate every cache. Do not delete credentials or repeat OAuth by default. Updating a plugin package or standalone skill is a separate client action; refreshing MCP metadata does not replace installed skills. This source does not assert deployment, publication, or runtime verification in every host.
+Existing `list_tasks({ preset: "open" })` and `list_tasks({ preset: "recents" })` calls retain their existing bounds. Open selects backlog and in-progress todo roots; recents includes both kinds. Do not combine `preset` with page arguments. A client holding older schemas may keep using presets but reject or fail to understand page calls. Refresh `tools/list` through the host's supported refresh/reconnect flow; a new conversation or restart may be needed. A version bump alone does not invalidate every cache. Do not delete credentials or repeat OAuth by default. Updating a plugin package or standalone skill is a separate client action; refreshing MCP metadata does not replace installed skills. This source does not assert deployment, publication, or runtime verification in every host.
 
 ## Skills are separate
 
@@ -36,8 +36,35 @@ Use [INSTALL.md](../INSTALL.md) for duplicate prevention and separate MCP/skill 
 
 ## Task kinds
 
-Tasks and subtasks use independent `kind: "todo_item" | "document"`. Creation defaults to `todo_item`; omit kind for ordinary work or explicitly select either kind. Use `document` for reference content without progress tracking. Use existing `create_tasks` and `update_tasks`; tool names, entity names and IDs remain unchanged. Titles-only child creation still defaults to todo; read the parent for child IDs before updating a child's kind.
+From MCP 1.2.5, use `set_tasks_status` in place of `set_tasks_done`. Refresh the connection after deployment if the client still lists the old tool.
 
-Kind and stored status are independent. A kind-only update preserves the previous completion state, and switching back to todo exposes that state again. All AI/MCP task reads include kind; documents omit `isDone`/`status` instead of returning null or false. Parent and child kinds do not propagate. General pages, recents and search include both kinds; open work selects todos. This read projection is not a full sync row and must not be converted into a patch that clears or defaults missing status. Description content supports Markdown for either kind.
+Root items support `kind: "todo_item" | "document"`. Root todos use `status: "backlog" | "in_progress" | "done"`. Use `set_tasks_status` for root status. Read a parent to obtain its eight-character `subTaskRef` values. Send an ordered `subTasks` array inside that parent’s `update_tasks` item with one `$push: { title, status? }`, `$set: { subTaskRef, title?, status? }`, or `$pull: { subTaskRef }` per element. Subtasks support title and status.
 
-These server changes are included in server-v1.4.0; this contract guidance is included in package 1.2.0. Refresh MCP tool metadata through the host's supported flow. Updating an installed plugin or standalone skill is a separate action; neither update implies the other or requires resetting OAuth credentials.
+Use `list_team_members({ spaceId })` to match team members by name. Set the root’s `assigneeUserId` and/or `assigneeText` in `create_tasks` or `update_tasks`. Omit both to keep an existing assignment, or pass both as null to clear it.
+
+Use `add_task_relation` to link a predecessor, successor, or related todo within one space. Use `list_task_relations` to find its relation ID for `remove_task_relation`. These links never block edits or status changes.
+
+Root kind and stored status are independent. A root kind-only update preserves the previous completion state, and switching back to todo exposes that state again. AI/MCP root task reads include kind; root documents omit `status` instead of returning null or false. General pages, recents and search include both root kinds; open work selects todos. This read projection is not a full sync row and must not be converted into a patch that clears or defaults missing status. Root description content supports Markdown for either kind.
+
+Refresh MCP tool metadata through the host's supported flow. Update the installed plugin or standalone skill separately. Neither step requires resetting OAuth credentials.
+
+## Writing todo descriptions
+
+Use Markdown in the `description` field of `create_tasks` and `update_tasks` for any supported root item. Use headings, lists, and emphasis where helpful, especially for `kind: "document"`. Use Markdown tables for tabular data and fenced `mermaid` code blocks when a diagram clarifies a workflow or relationship.
+
+```mermaid
+flowchart LR
+  Draft --> Review --> Publish
+```
+
+Refresh the connection if the client shows older guidance. Check `initialize` for `serverInfo.version` and `tools/list` for Mermaid guidance in both description fields.
+
+## Todo and list links
+
+Use the identifiers returned by THRW to link to the item or list. Opening a link requires normal account access. A child link opens the parent and carries the child reference.
+
+- Root todo: `[Todo name](https://app.thrw.cc/?task=<rootTaskId>)`.
+- Child todo: `[Child name](https://app.thrw.cc/?task=<parentTaskId>&subTaskRef=<subTaskRef>)`; use only a known parent relationship.
+- List: `[List name](https://app.thrw.cc/?list=<taskGroupId>)`; the default list can use `list=D`.
+
+Replace placeholders with IDs observed in tool results, URL-encode values and escape Markdown labels. Keep a plain name if its ID or parent is unknown. Do not make taskGroupCollection links. A task link resolves its current containing list; it wins over a conflicting list hint. Users sign in when needed; unavailable targets show a generic notice and open the default list. Refresh preserves an open detail, while closing it removes the task target without adding a detail-history entry. Calendar interaction is unchanged.

@@ -48,3 +48,5 @@ claude plugin uninstall thrw@thrw-tools --scope user
 Keep other plugins, connections, and standalone skills intact. Authentication failures are not a reason to reset all credentials or weaken execution approvals. Report declined or failed writes without claiming that data was saved.
 
 Official references: [marketplaces](https://code.claude.com/docs/en/plugin-marketplaces), [plugin manifest](https://code.claude.com/docs/en/plugins-reference), [OAuth scopes](https://code.claude.com/docs/en/mcp#restrict-oauth-scopes).
+
+See [todo and list links](generic-mcp.md#todo-and-list-links). Update the installed skill or plugin separately from refreshing MCP tool definitions.
