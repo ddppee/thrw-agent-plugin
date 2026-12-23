@@ -12,6 +12,14 @@ The client must support this transport and authentication flow. No API key, clie
 
 `thrw:read` enables reads. `thrw:write` enables reads and writes under the service's scope policy. `openid` and `email` are identity permissions; `email` requires `openid`. Configure the grant supported by the client and chosen by the user. Do not claim a client supports scope selection unless verified in that client.
 
+## Todo cards
+
+When available, `show_task_list` takes 1–50 distinct root todo IDs from previous results. It shows the first ten rows by list. Show more expands the remaining rows locally. Refresh checks the todos already on the card. Ask again to find new matches.
+
+A checkbox uses `set_tasks_status` for one todo, subject to the usual permissions and client approval. Reopening returns it to the backlog. If a change is unconfirmed, refresh before trying again. A client that cannot display the card can still provide a text response.
+
+## Client configuration
+
 The JSON formats in `plugins/codex/mcp.json` and `plugins/claude-code/.mcp.json` are client-specific examples. Do not paste one into an unrelated client's configuration without adapting it to that client's documented format.
 
 ## Complete list inventories
@@ -61,10 +69,14 @@ Refresh the connection if the client shows older guidance. Check `initialize` fo
 
 ## Todo and list links
 
-Use the identifiers returned by THRW to link to the item or list. Opening a link requires normal account access. A child link opens the parent and carries the child reference.
+Prefer the exact `url` returned by `show_task_list`. For list-only access use the supplied signed-in link. Never infer team membership from list access or generate a sharing link.
+
+For verified team members include the space, as in `https://app.thrw.cc/?space=<spaceId>&task=<rootTaskId>` or `https://app.thrw.cc/?space=<spaceId>&list=<taskGroupId>`. Keep the space when appending a child reference.
+
+Use these forms for personal items.
 
 - Root todo: `[Todo name](https://app.thrw.cc/?task=<rootTaskId>)`.
 - Child todo: `[Child name](https://app.thrw.cc/?task=<parentTaskId>&subTaskRef=<subTaskRef>)`; use only a known parent relationship.
 - List: `[List name](https://app.thrw.cc/?list=<taskGroupId>)`; the default list can use `list=D`.
 
-Replace placeholders with IDs observed in tool results, URL-encode values and escape Markdown labels. Keep a plain name if its ID or parent is unknown. Do not make taskGroupCollection links. A task link resolves its current containing list; it wins over a conflicting list hint. Users sign in when needed; unavailable targets show a generic notice and open the default list. Refresh preserves an open detail, while closing it removes the task target without adding a detail-history entry. Calendar interaction is unchanged.
+Replace placeholders with IDs observed in tool results, URL-encode values and escape Markdown labels. Keep a plain name if its ID or parent is unknown. Do not make taskGroupCollection links. A workspace task link resolves its current containing list; it wins over a conflicting list hint. Users sign in when needed; unavailable targets show a generic notice and open the default list. Refresh preserves an open detail, while closing it removes the task target without adding a detail-history entry. Calendar interaction is unchanged.

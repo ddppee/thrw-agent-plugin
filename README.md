@@ -6,9 +6,9 @@ THRW MCP integration and one planning skill for Codex and Claude Code. Find rele
 - **Claude Code:** [marketplace installation and updates](docs/claude-code.md).
 - **Other MCP clients:** [connection settings](docs/generic-mcp.md). Skill support depends on the client.
 
-## Version 1.2.5
+## Version 1.3.0
 
-MCP 1.2.5 replaces `set_tasks_done` with `set_tasks_status` and supports team assignments and same-space todo relations. It includes [Markdown and Mermaid guidance](docs/generic-mcp.md#writing-todo-descriptions), [todo and list links](docs/generic-mcp.md#todo-and-list-links) and the root-only document correction. Refresh the MCP connection if your client still lists `set_tasks_done`. Update the installed skill separately.
+Ask “What’s on my list today?” to see a [todo card](docs/generic-mcp.md#todo-cards) in compatible clients. Open a todo in THRW or check it off with write access and client approval. Clients without cards can still show your todos in text.
 
 ## Install with your agent
 

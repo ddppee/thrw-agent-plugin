@@ -4,7 +4,7 @@ This is the installation procedure for an agent acting on a user's installation 
 
 ## Check authoring guidance after an update
 
-Check the installed plugin version and refresh the hosted MCP connection through the client when tool descriptions are stale. See [writing todo descriptions](docs/generic-mcp.md#writing-todo-descriptions) for the 1.2.5 verification and [todo and list links](docs/generic-mcp.md#todo-and-list-links) for Web link formats.
+Check the installed plugin version and refresh the hosted MCP connection through the client when tool descriptions are stale. For 1.3.0, check whether the server offers `show_task_list` and whether the client renders [todo cards](docs/generic-mcp.md#todo-cards). A version number alone cannot confirm either capability. Text works without a card. See [writing todo descriptions](docs/generic-mcp.md#writing-todo-descriptions) for the 1.2.5 verification and [todo and list links](docs/generic-mcp.md#todo-and-list-links) for Web link formats.
 
 ## 1. Identify the client and existing installation
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Show verified todos in a card when the connected server offers `show_task_list` and the client supports MCP Apps.
+- Use the returned todo link for the current account, including team spaces and directly shared lists.
+- Keep analysis and unresolved changes in the reply. Use text when cards are unavailable or the user requests it.
+- Refresh the connected tool list separately from updating the Codex or Claude Code skill.
+
 ## 1.2.5
 
 - Use `set_tasks_status` for root todo status (backlog, in progress or done). It replaces `set_tasks_done`. Refresh cached MCP tool definitions when upgrading.
